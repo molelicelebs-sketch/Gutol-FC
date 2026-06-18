@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gutol FC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --pitch: #2d7a3a;
+    --pitch-light: #348a43;
+    --pitch-line: rgba(255,255,255,0.6);
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #f7c948;
+    --accent2: #e8533a;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --home: #4da6ff;
+    --away: #ff6b6b;
+    --gold: #f7c948;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--text); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .nav-tab.active, .nav-tab:hover {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== QUICK MATCH ===== */
+  .quick-match-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 10px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .league-list { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; }
+  .league-btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .league-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px; max-height: 240px; overflow-y: auto; }
+  .team-card {
+    padding: 8px 6px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+  .team-card:hover { border-color: var(--accent); color: var(--accent); }
+  .team-card.selected-home { background: rgba(77,166,255,0.15); border-color: var(--home); color: var(--home); }
+  .team-card.selected-away { background: rgba(255,107,107,0.15); border-color: var(--away); color: var(--away); }
+
+  .vs-display {
+    padding: 14px;
+    text-align: center;
+  }
+  .vs-teams {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .vs-team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .vs-team-name.home { color: var(--home); text-align: right; }
+  .vs-team-name.away { color: var(--away); text-align: left; }
+  .vs-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    min-width: 40px;
+  }
+  .kick-off-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .kick-off-btn:hover { background: #ffda6a; transform: translateY(-1px); }
+  .kick-off-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  /* ===== PITCH / MATCH ===== */
+  .match-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    gap: 12px;
+  }
+  .scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 24px;
+    width: 100%;
+    max-width: 560px;
+  }
+  .score-team { flex: 1; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; }
+  .score-team.home { text-align: right; color: var(--home); }
+  .score-team.away { text-align: left; color: var(--away); }
+  .score-box {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--text);
+    min-width: 80px;
+    text-align: center;
+  }
+  .match-minute {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  .pitch-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+  }
+  canvas#pitch { width: 100%; border-radius: 8px; display: block; }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 8px;
+    width: 100%;
+    max-width: 560px;
+    font-size: 12px;
+  }
+  .stat-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: center; }
+  .stat-val { font-weight: 700; }
+  .stat-val.home { color: var(--home); text-align: right; }
+  .stat-val.away { color: var(--away); }
+  .stat-label { color: var(--muted); text-align: center; font-size: 11px; }
+
+  .commentary-box {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 110px;
+    overflow-y: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .commentary-box .event-line { margin-bottom: 4px; color: var(--text); }
+  .commentary-box .event-line span { color: var(--accent); font-weight: 700; }
+  .commentary-box .goal-line { color: var(--gold); font-weight: 700; }
+
+  /* Overlay for halftime / fulltime */
+  .match-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    border-radius: 8px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .match-overlay.show { display: flex; }
+  .overlay-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 3px;
+  }
+  .overlay-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ===== TOURNAMENT SCREEN ===== */
+  .tournament-screen { padding: 16px; max-width: 1000px; margin: 0 auto; }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .t-type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .t-type-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .t-type-card:hover, .t-type-card.active { border-color: var(--accent); }
+  .t-type-card .icon { font-size: 32px; margin-bottom: 8px; }
+  .t-type-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .t-type-card p { font-size: 12px; color: var(--muted); }
+
+  .team-selection-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .team-pick-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+  .team-pick-card {
+    padding: 6px 4px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+  .team-pick-card:hover { border-color: var(--accent); }
+  .team-pick-card.picked { background: rgba(247,201,72,0.15); border-color: var(--accent); color: var(--accent); }
+
+  .selected-teams-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; min-height: 32px; }
+  .selected-tag {
+    background: var(--accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .selected-tag::after { content: '×'; font-size: 14px; }
+
+  .start-tournament-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .start-tournament-btn:hover { background: #ffda6a; }
+  .start-tournament-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  /* ===== BRACKET / GROUP / TABLE ===== */
+  .t-view { display: none; }
+  .t-view.active { display: block; }
+
+  .bracket-wrap { overflow-x: auto; padding: 10px 0; }
+  .bracket {
+    display: flex;
+    gap: 20px;
+    min-width: max-content;
+    align-items: flex-start;
+  }
+  .bracket-round { display: flex; flex-direction: column; gap: 10px; min-width: 160px; }
+  .bracket-round-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .bracket-match {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .bracket-match:hover { border-color: var(--accent); }
+  .bracket-match.played { border-color: var(--border); cursor: default; }
+  .bracket-team {
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+  }
+  .bracket-team + .bracket-team { border-top: 1px solid var(--border); }
+  .bracket-team.winner { color: var(--accent); background: rgba(247,201,72,0.08); }
+  .bracket-team .score { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; color: var(--accent); }
+  .bracket-team .tbd { color: var(--muted); font-style: italic; }
+
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .group-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .group-card-header {
+    background: var(--surface2);
+    padding: 6px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .group-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .group-table th { padding: 4px 6px; color: var(--muted); text-align: center; background: var(--surface2); font-weight: 600; }
+  .group-table th:first-child { text-align: left; }
+  .group-table td { padding: 5px 6px; text-align: center; border-top: 1px solid var(--border); }
+  .group-table td:first-child { text-align: left; font-weight: 600; }
+  .group-table tr:nth-child(1) td, .group-table tr:nth-child(2) td { background: rgba(247,201,72,0.06); }
+  .group-table .pts { font-weight: 700; color: var(--accent); }
+
+  .league-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .league-table th { padding: 6px 8px; color: var(--muted); text-align: center; background: var(--surface2); font-weight: 600; border-bottom: 1px solid var(--border); }
+  .league-table th:first-child, .league-table th:nth-child(2) { text-align: left; }
+  .league-table td { padding: 7px 8px; text-align: center; border-top: 1px solid var(--border); }
+  .league-table td:first-child { color: var(--muted); }
+  .league-table td:nth-child(2) { text-align: left; font-weight: 600; }
+  .league-table .pts { font-weight: 700; color: var(--accent); }
+  .league-table tr:hover td { background: var(--surface2); }
+  .league-table .qualified td { border-left: 2px solid var(--accent); }
+
+  .fixtures-list { display: flex; flex-direction: column; gap: 6px; }
+  .fixture-row {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    gap: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    font-size: 12px;
+  }
+  .fixture-row:hover { border-color: var(--accent); }
+  .fixture-row.played { cursor: default; opacity: 0.7; }
+  .fixture-home { flex: 1; text-align: right; font-weight: 600; }
+  .fixture-score { min-width: 50px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; color: var(--accent); }
+  .fixture-away { flex: 1; font-weight: 600; }
+  .fixture-meta { font-size: 10px; color: var(--muted); min-width: 60px; text-align: center; }
+  .play-btn {
+    padding: 4px 10px;
+    background: var(--accent);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .t-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .t-tab {
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .t-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .next-round-btn {
+    margin-top: 14px;
+    padding: 10px 24px;
+    background: var(--accent2);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    display: none;
+  }
+  .next-round-btn.show { display: inline-block; }
+
+  /* Results modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .modal .modal-score { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; margin-bottom: 16px; }
+  .modal-btn {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #000;
+    font-weight: 700;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 4px;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .info-text { color: var(--muted); font-size: 12px; margin: 6px 0; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+  .badge.req-ok { border-color: #3fb950; color: #3fb950; }
+  .badge.req-bad { border-color: var(--accent2); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚽ Gutol<span> FC</span></div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showScreen('quick')">Quick Match</div>
+    <div class="nav-tab" onclick="showScreen('tournament')">Tournament</div>
+    <div class="nav-tab" onclick="showScreen('results')">Results</div>
+  </div>
+</header>
+
+<!-- QUICK MATCH SCREEN -->
+<div id="screen-quick" class="screen active">
+  <div id="setup-view">
+    <div class="quick-match-layout">
+      <!-- Team Picker -->
+      <div class="panel">
+        <div class="panel-header">Select Teams</div>
+        <div class="league-list" id="league-filters"></div>
+        <div class="team-grid" id="team-grid"></div>
+      </div>
+      <!-- Match Setup -->
+      <div class="panel">
+        <div class="panel-header">Match Setup</div>
+        <div class="vs-display">
+          <div class="vs-teams">
+            <div class="vs-team-name home" id="home-name">Select Home</div>
+            <div class="vs-badge">VS</div>
+            <div class="vs-team-name away" id="away-name">Select Away</div>
+          </div>
+          <p class="info-text">Click team twice to set Home, then Away</p>
+          <button class="kick-off-btn" id="kick-off-btn" disabled onclick="startMatch()">⚽ KICK OFF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH VIEW -->
+  <div id="match-view" style="display:none">
+    <div class="match-screen">
+      <div class="scoreboard">
+        <div class="score-team home" id="sb-home">—</div>
+        <div>
+          <div class="score-box" id="sb-score">0 - 0</div>
+          <div class="match-minute" id="sb-min">0'</div>
+        </div>
+        <div class="score-team away" id="sb-away">—</div>
+      </div>
+
+      <div class="pitch-wrap">
+        <canvas id="pitch" width="560" height="360"></canvas>
+        <div class="match-overlay" id="match-overlay">
+          <div class="overlay-title" id="overlay-title">HALF TIME</div>
+          <div class="overlay-score" id="overlay-score"></div>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="stats-bar">
+        <div>
+          <div class="stat-row"><span class="stat-val home" id="stat-shots-h">0</span><span class="stat-label">Shots</span><span class="stat-val away" id="stat-shots-a">0</span></div>
+          <div class="stat-row"><span class="stat-val home" id="stat-pos-h">50%</span><span class="stat-label">Possession</span><span class="stat-val away" id="stat-pos-a">50%</span></div>
+          <div class="stat-row"><span class="stat-val home" id="stat-cor-h">0</span><span class="stat-label">Corners</span><span class="stat-val away" id="stat-cor-a">0</span></div>
+        </div>
+      </div>
+
+      <div class="commentary-box" id="commentary"></div>
+
+      <button class="kick-off-btn" id="back-btn" onclick="backToSetup()" style="max-width:200px;display:none">← New Match</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOURNAMENT SCREEN -->
+<div id="screen-tournament" class="screen">
+  <div class="tournament-screen" id="t-setup-view">
+    <div class="section-title">⚽ Create Tournament</div>
+    <div class="t-type-grid">
+      <div class="t-type-card" id="tt-knockout" onclick="selectTType('knockout')">
+        <div class="icon">🏆</div>
+        <h3>Knockout Cup</h3>
+        <p>Single elimination — 8, 16 or 32 teams</p>
+      </div>
+      <div class="t-type-card active" id="tt-groups" onclick="selectTType('groups')">
+        <div class="icon">🔵</div>
+        <h3>Group Stage + KO</h3>
+        <p>Groups then knockout — 8, 16 or 32 teams</p>
+      </div>
+      <div class="t-type-card" id="tt-league" onclick="selectTType('league')">
+        <div class="icon">📋</div>
+        <h3>League Phase</h3>
+        <p>Round-robin table — 4 to 20 teams</p>
+      </div>
+    </div>
+
+    <div class="team-selection-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <b>Pick Teams &nbsp;<span class="badge" id="team-count-badge">0 selected</span> <span class="badge" id="team-req-badge">Need 8</span></b>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="league-filter-t"></div>
+      </div>
+      <div class="team-pick-grid" id="team-pick-grid"></div>
+      <div class="selected-teams-row" id="selected-teams-row"></div>
+    </div>
+
+    <button class="start-tournament-btn" id="start-t-btn" onclick="startTournament()" disabled>🏆 START TOURNAMENT</button>
+  </div>
+
+  <!-- TOURNAMENT ACTIVE VIEW -->
+  <div class="tournament-screen" id="t-active-view" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div class="section-title" id="t-title" style="margin:0">Tournament</div>
+      <div class="t-tabs" id="t-phase-tabs"></div>
+    </div>
+    <div id="t-phase-content"></div>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="screen-results" class="screen">
+  <div style="padding:16px;max-width:800px;margin:0 auto">
+    <div class="section-title">📋 Match History</div>
+    <div id="results-list" class="fixtures-list"></div>
+  </div>
+</div>
+
+<!-- MATCH RESULT MODAL -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div id="modal-emoji">⚽</div>
+    <h2 id="modal-title">FULL TIME</h2>
+    <div class="modal-score" id="modal-score"></div>
+    <div id="modal-btns"></div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const LEAGUES = {
+  'Premier League 🏴󠁧󠁢󠁥󠁮󠁧󠁿': [
+    'Man City','Arsenal','Liverpool','Chelsea','Man United','Tottenham','Newcastle','Aston Villa','Brighton','West Ham','Brentford','Fulham','Crystal Palace','Wolves','Everton','Nottm Forest'
+  ],
+  'La Liga 🇪🇸': [
+    'Real Madrid','Barcelona','Atletico Madrid','Sevilla','Valencia','Villarreal','Real Betis','Athletic Bilbao','Real Sociedad','Celta Vigo','Getafe','Osasuna','Girona','Las Palmas'
+  ],
+  'Bundesliga 🇩🇪': [
+    'Bayern Munich','Borussia Dortmund','RB Leipzig','Bayer Leverkusen','Eintracht Frankfurt','Wolfsburg','Hoffenheim','Freiburg','Union Berlin','Werder Bremen','Borussia M\'gladbach'
+  ],
+  'Serie A 🇮🇹': [
+    'Juventus','Inter Milan','AC Milan','Napoli','AS Roma','Lazio','Fiorentina','Atalanta','Torino','Bologna','Sassuolo','Udinese','Salernitana'
+  ],
+  'Ligue 1 🇫🇷': [
+    'PSG','Marseille','Monaco','Lyon','Lille','Nice','Lens','Rennes','Strasbourg','Montpellier','Brest'
+  ],
+  'Champions League 🏆': [
+    'Real Madrid','Bayern Munich','Man City','Barcelona','Liverpool','PSG','Chelsea','Inter Milan','Atletico Madrid','Borussia Dortmund','Porto','Ajax','Benfica','Celtic','Galatasaray','Fenerbahce'
+  ],
+  'Other Leagues 🌍': [
+    'Ajax','Porto','Benfica','Sporting CP','Celtic','Rangers','Galatasaray','Fenerbahce','Besiktas','Anderlecht','Club Brugge','Shakhtar','Dinamo Zagreb','Red Star Belgrade'
+  ]
+};
+
+const ALL_TEAMS = [...new Set(Object.values(LEAGUES).flat())];
+
+const PLAYERS = {
+  'Man City': ['Haaland','De Bruyne','Bernardo','Gvardiol','Dias'],
+  'Arsenal': ['Saka','Ødegaard','Havertz','Saliba','Raya'],
+  'Liverpool': ['Salah','Nunez','Szoboszlai','Van Dijk','Alisson'],
+  'Chelsea': ['Palmer','Jackson','Fernandez','Silva','Sanchez'],
+  'Real Madrid': ['Bellingham','Vinicius','Mbappe','Carvajal','Courtois'],
+  'Barcelona': ['Yamal','Pedri','Lewandowski','Cubarsí','Ter Stegen'],
+  'Bayern Munich': ['Kane','Musiala','Kimmich','Upamecano','Neuer'],
+  'PSG': ['Dembele','Vitinha','Marquinhos','Hakimi','Donnarumma'],
+  'Juventus': ['Vlahovic','Bremer','Rabiot','Di Maria','Szczesny'],
+  'Inter Milan': ['Lautaro','Thuram','Barella','Acerbi','Sommer'],
+};
+function getPlayers(team) {
+  return PLAYERS[team] || ['Player A','Player B','Player C','Player D','Player E'];
+}
+
+// ===== GLOBAL STATE =====
+let selectedHome = null, selectedAway = null;
+let matchState = {};
+let matchInterval = null;
+let matchId = 0; // incremented each match to invalidate stale intervals
+let tournament = null;
+let currentTType = 'groups';
+let tSelectedTeams = [];
+let pendingMatchCallback = null;
+let matchResults = [];
+
+// ===== SCREEN =====
+function showScreen(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-' + s).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['quick','tournament','results'].indexOf(s)].classList.add('active');
+  if (s === 'results') renderResults();
+}
+
+// ===== QUICK MATCH SETUP =====
+function initQuickMatch() {
+  const leagueFilters = document.getElementById('league-filters');
+  leagueFilters.innerHTML = '';
+  const leagues = Object.keys(LEAGUES);
+  let activeLeague = leagues[0];
+
+  function renderLeagueBtns() {
+    leagueFilters.innerHTML = '';
+    leagues.forEach(l => {
+      const b = document.createElement('div');
+      b.className = 'league-btn' + (l === activeLeague ? ' active' : '');
+      b.textContent = l;
+      b.onclick = () => { activeLeague = l; renderTeams(); renderLeagueBtns(); };
+      leagueFilters.appendChild(b);
+    });
+  }
+
+  function renderTeams() {
+    const grid = document.getElementById('team-grid');
+    grid.innerHTML = '';
+    LEAGUES[activeLeague].forEach(t => {
+      const c = document.createElement('div');
+      c.className = 'team-card' + (t === selectedHome ? ' selected-home' : t === selectedAway ? ' selected-away' : '');
+      c.textContent = t;
+      c.onclick = () => selectTeam(t, grid, renderLeagueBtns);
+      grid.appendChild(c);
+    });
+  }
+
+  renderLeagueBtns();
+  renderTeams();
+}
+
+function selectTeam(t, grid, renderLeagueBtns) {
+  if (!selectedHome || t === selectedHome) {
+    selectedHome = (selectedHome === t) ? null : t;
+    if (selectedHome === selectedAway) selectedAway = null;
+  } else {
+    selectedAway = (selectedAway === t) ? null : t;
+  }
+  document.getElementById('home-name').textContent = selectedHome || 'Select Home';
+  document.getElementById('away-name').textContent = selectedAway || 'Select Away';
+  document.getElementById('kick-off-btn').disabled = !(selectedHome && selectedAway && selectedHome !== selectedAway);
+  initQuickMatch();
+}
+
+// ===== MATCH ENGINE =====
+const PITCH_W = 560, PITCH_H = 360;
+const NUM_PLAYERS = 10;
+let canvas, ctx;
+let animFrame;
+
+function initCanvas() {
+  canvas = document.getElementById('pitch');
+  ctx = canvas.getContext('2d');
+}
+
+function drawPitch() {
+  const w = PITCH_W, h = PITCH_H;
+  // Stripes
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#2d7a3a' : '#328640';
+    ctx.fillRect(i * w / 8, 0, w / 8, h);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 1.5;
+  // Border
+  ctx.strokeRect(18, 12, w - 36, h - 24);
+  // Center line
+  ctx.beginPath(); ctx.moveTo(w / 2, 12); ctx.lineTo(w / 2, h - 12); ctx.stroke();
+  // Center circle
+  ctx.beginPath(); ctx.arc(w / 2, h / 2, 40, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.beginPath(); ctx.arc(w / 2, h / 2, 4, 0, Math.PI * 2); ctx.fill();
+  // Goals
+  ctx.strokeRect(18, h / 2 - 30, 14, 60);
+  ctx.strokeRect(w - 32, h / 2 - 30, 14, 60);
+  // Penalty boxes
+  ctx.strokeRect(18, h / 2 - 60, 55, 120);
+  ctx.strokeRect(w - 73, h / 2 - 60, 55, 120);
+}
+
+function createPlayers(homeTeam, awayTeam) {
+  const players = [];
+  const hNames = getPlayers(homeTeam);
+  const aNames = getPlayers(awayTeam);
+  const formations = [[0.12,0.5],[0.22,0.25],[0.22,0.5],[0.22,0.75],[0.35,0.2],[0.35,0.5],[0.35,0.8],[0.45,0.35],[0.45,0.65],[0.48,0.5]];
+  for (let i = 0; i < NUM_PLAYERS; i++) {
+    const f = formations[i];
+    players.push({ x: f[0] * PITCH_W, y: f[1] * PITCH_H, tx: f[0] * PITCH_W, ty: f[1] * PITCH_H, team: 0, name: hNames[i % hNames.length] || 'P' + i });
+  }
+  const awayFormations = formations.map(f => [1 - f[0], f[1]]);
+  for (let i = 0; i < NUM_PLAYERS; i++) {
+    const f = awayFormations[i];
+    players.push({ x: f[0] * PITCH_W, y: f[1] * PITCH_H, tx: f[0] * PITCH_W, ty: f[1] * PITCH_H, team: 1, name: aNames[i % aNames.length] || 'P' + i });
+  }
+  return players;
+}
+
+function startMatch(homeOverride, awayOverride, callback) {
+  const home = homeOverride || selectedHome;
+  const away = awayOverride || selectedAway;
+  if (!home || !away) return;
+
+  // Kill any running match interval immediately
+  if (matchInterval) { clearInterval(matchInterval); matchInterval = null; }
+  const myMatchId = ++matchId; // this interval only runs if matchId still matches
+
+  pendingMatchCallback = callback || null;
+
+  document.getElementById('setup-view').style.display = 'none';
+  document.getElementById('match-view').style.display = 'block';
+  document.getElementById('back-btn').style.display = 'none';
+  document.getElementById('match-overlay').classList.remove('show');
+
+  document.getElementById('sb-home').textContent = home;
+  document.getElementById('sb-away').textContent = away;
+  document.getElementById('sb-score').textContent = '0 - 0';
+  document.getElementById('sb-min').textContent = "0'";
+  document.getElementById('commentary').innerHTML = '';
+
+  // Reset matchState completely before creating players
+  matchState = {
+    home, away,
+    score: [0, 0],
+    minute: 0,
+    phase: 'first',
+    stats: { shots: [0, 0], possession: [50, 50], corners: [0, 0] },
+    players: null,
+    ball: { x: PITCH_W / 2, y: PITCH_H / 2, owner: null, targetPlayer: null, vx: 0, vy: 0 },
+    events: []
+  };
+
+  initCanvas();
+  matchState.players = createPlayers(home, away);
+  matchState.ball.owner = matchState.players[9];
+  matchState.ball.x = PITCH_W / 2;
+  matchState.ball.y = PITCH_H / 2;
+
+  showScreen('quick');
+
+  let simTick = 0;
+  const TOTAL_TICKS = 360;
+  const HALFTIME_TICK = 180;
+
+  matchInterval = setInterval(() => {
+    // Stale interval guard — if a new match started, stop this one dead
+    if (matchId !== myMatchId) { clearInterval(matchInterval); return; }
+    if (!matchState.players) return;
+
+    simTick++;
+    const gameMin = Math.round((simTick / TOTAL_TICKS) * 90);
+    matchState.minute = gameMin;
+    document.getElementById('sb-min').textContent = gameMin + "'";
+
+    if (simTick === HALFTIME_TICK) {
+      showOverlay('HALF TIME', matchState.score[0] + ' - ' + matchState.score[1]);
+      setTimeout(() => {
+        if (matchId !== myMatchId) return;
+        document.getElementById('match-overlay').classList.remove('show');
+        matchState.phase = 'second';
+      }, 1800);
+    }
+
+    if (simTick % 18 === 0) {
+      const chance = Math.random();
+      const players = matchState.players;
+      if (chance < 0.1) {
+        const scorer = Math.random() < 0.55 ? 0 : 1;
+        matchState.score[scorer]++;
+        const team = scorer === 0 ? home : away;
+        const pls = players.filter(p => p && p.team === scorer);
+        if (pls.length > 0) {
+          const scorer_name = pls[Math.floor(Math.random() * pls.length)].name;
+          addCommentary('⚽ GOAL! ' + scorer_name + ' scores for ' + team + '! ' + matchState.score[0] + '-' + matchState.score[1], true);
+          showOverlay('⚽ GOAL!', scorer_name + ' — ' + team);
+          matchState.events.push({ min: gameMin, team: scorer, scorer: scorer_name });
+          setTimeout(() => { if (matchId === myMatchId) document.getElementById('match-overlay').classList.remove('show'); }, 1200);
+        }
+        document.getElementById('sb-score').textContent = matchState.score[0] + ' - ' + matchState.score[1];
+      } else if (chance < 0.18) {
+        const t = Math.random() < 0.5 ? 0 : 1;
+        matchState.stats.shots[t]++;
+        const pls = players.filter(p => p && p.team === t);
+        if (pls.length > 0) {
+          const n = pls[Math.floor(Math.random() * pls.length)].name;
+          addCommentary(gameMin + "' — " + n + ' fires a shot, saved!');
+          matchState.stats.corners[t] += Math.random() < 0.4 ? 1 : 0;
+        }
+      } else if (chance < 0.24) {
+        const t = Math.random() < 0.5 ? 0 : 1;
+        const pls = players.filter(p => p && p.team === t);
+        if (pls.length >= 2) {
+          const n = pls[Math.floor(Math.random() * pls.length)].name;
+          const n2 = pls[Math.floor(Math.random() * pls.length)].name;
+          addCommentary(gameMin + "' — " + n + ' plays to ' + n2 + '.');
+        }
+      }
+      matchState.stats.possession[0] = 45 + Math.floor(Math.random() * 20);
+      matchState.stats.possession[1] = 100 - matchState.stats.possession[0];
+    }
+
+    updatePlayerPositions(simTick);
+    updateBall();
+    renderFrame();
+    updateStatsDisplay();
+
+    if (simTick >= TOTAL_TICKS) {
+      clearInterval(matchInterval);
+      matchInterval = null;
+      showOverlay('FULL TIME', home + ' ' + matchState.score[0] + ' - ' + matchState.score[1] + ' ' + away);
+      addCommentary('⏱ Full Time! ' + home + ' ' + matchState.score[0] + ' - ' + matchState.score[1] + ' ' + away);
+      document.getElementById('back-btn').style.display = 'block';
+
+      const result = { home, away, score: [...matchState.score], events: matchState.events };
+      matchResults.unshift(result);
+
+      setTimeout(() => {
+        if (matchId !== myMatchId) return;
+        document.getElementById('match-overlay').classList.remove('show');
+        if (pendingMatchCallback) {
+          const cb = pendingMatchCallback;
+          pendingMatchCallback = null;
+          cb(result);
+        } else {
+          showResultModal(home, away, matchState.score[0], matchState.score[1]);
+        }
+      }, 2000);
+    }
+  }, 16);
+}
+
+function updatePlayerPositions(tick) {
+  const ball = matchState.ball;
+  if (!matchState.players) return;
+  matchState.players.forEach((p, i) => {
+    // Base formation position
+    const formations = [[0.12,0.5],[0.22,0.25],[0.22,0.5],[0.22,0.75],[0.35,0.2],[0.35,0.5],[0.35,0.8],[0.45,0.35],[0.45,0.65],[0.48,0.5]];
+    const idx = i % NUM_PLAYERS;
+    let bx, by;
+    if (p.team === 0) {
+      bx = formations[idx][0] * PITCH_W;
+      by = formations[idx][1] * PITCH_H;
+    } else {
+      bx = (1 - formations[idx][0]) * PITCH_W;
+      by = formations[idx][1] * PITCH_H;
+    }
+
+    // Phase drift
+    const phase = tick / 360;
+    const wander = 28;
+    bx += Math.sin(tick * 0.04 + i * 1.3) * wander * (p.team === 0 ? 1 : -1) * 0.4;
+    by += Math.cos(tick * 0.035 + i * 0.9) * wander;
+
+    // Pull toward ball
+    const bDist = Math.hypot(ball.x - p.x, ball.y - p.y);
+    if (bDist < 100) {
+      bx += (ball.x - bx) * 0.35;
+      by += (ball.y - by) * 0.35;
+    }
+
+    // Smooth
+    p.x += (bx - p.x) * 0.05;
+    p.y += (by - p.y) * 0.05;
+    p.x = Math.max(22, Math.min(PITCH_W - 22, p.x));
+    p.y = Math.max(16, Math.min(PITCH_H - 16, p.y));
+  });
+}
+
+function updateBall() {
+  const ball = matchState.ball;
+  const players = matchState.players;
+  if (!players || players.length === 0) return;
+
+  // Validate owner and targetPlayer still exist in current players array
+  if (ball.owner && !players.includes(ball.owner)) ball.owner = null;
+  if (ball.targetPlayer && !players.includes(ball.targetPlayer)) ball.targetPlayer = null;
+
+  // If ball has a target player (being passed)
+  if (ball.targetPlayer) {
+    const tp = ball.targetPlayer;
+    const dx = tp.x - ball.x, dy = tp.y - ball.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 8) {
+      ball.owner = tp;
+      ball.targetPlayer = null;
+      ball.vx = 0; ball.vy = 0;
+    } else {
+      ball.vx = (dx / dist) * 5;
+      ball.vy = (dy / dist) * 5;
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+    }
+    return;
+  }
+  if (ball.owner) {
+    // Stick to owner with slight lag
+    ball.x += (ball.owner.x - ball.x) * 0.3;
+    ball.y += (ball.owner.y - ball.y) * 0.3;
+    // Periodically pass
+    if (Math.random() < 0.015) {
+      const teammates = players.filter(p => p.team === ball.owner.team && p !== ball.owner);
+      const close = teammates.filter(p => Math.hypot(p.x - ball.owner.x, p.y - ball.owner.y) < 160);
+      const target = close.length > 0 ? close[Math.floor(Math.random() * close.length)] : teammates[Math.floor(Math.random() * teammates.length)];
+      if (target) { ball.targetPlayer = target; ball.owner = null; }
+    }
+    // Periodically lose ball to opponent
+    if (Math.random() < 0.008) {
+      const opponents = players.filter(p => p.team !== ball.owner.team);
+      const close = opponents.filter(p => Math.hypot(p.x - ball.owner.x, p.y - ball.owner.y) < 60);
+      if (close.length > 0) ball.owner = close[0];
+    }
+  } else {
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+    ball.vx *= 0.94;
+    ball.vy *= 0.94;
+    ball.x = Math.max(20, Math.min(PITCH_W - 20, ball.x));
+    ball.y = Math.max(14, Math.min(PITCH_H - 14, ball.y));
+    // Pick up if player close
+    const close = players.filter(p => Math.hypot(p.x - ball.x, p.y - ball.y) < 15);
+    if (close.length > 0) ball.owner = close[0];
+  }
+}
+
+function renderFrame() {
+  ctx.clearRect(0, 0, PITCH_W, PITCH_H);
+  drawPitch();
+  if (!matchState.players) return;
+  // Players
+  matchState.players.forEach(p => {
+    const isHome = p.team === 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = isHome ? '#4da6ff' : '#ff6b6b';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Name
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name.split(' ').pop(), p.x, p.y - 10);
+  });
+
+  // Ball
+  const b = matchState.ball;
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#333';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function showOverlay(title, score) {
+  document.getElementById('overlay-title').textContent = title;
+  document.getElementById('overlay-score').textContent = score;
+  document.getElementById('match-overlay').classList.add('show');
+}
+
+function addCommentary(text, isGoal = false) {
+  const box = document.getElementById('commentary');
+  const div = document.createElement('div');
+  div.className = isGoal ? 'event-line goal-line' : 'event-line';
+  div.textContent = text;
+  box.prepend(div);
+}
+
+function updateStatsDisplay() {
+  const s = matchState.stats;
+  document.getElementById('stat-shots-h').textContent = s.shots[0];
+  document.getElementById('stat-shots-a').textContent = s.shots[1];
+  document.getElementById('stat-pos-h').textContent = s.possession[0] + '%';
+  document.getElementById('stat-pos-a').textContent = s.possession[1] + '%';
+  document.getElementById('stat-cor-h').textContent = s.corners[0];
+  document.getElementById('stat-cor-a').textContent = s.corners[1];
+}
+
+function backToSetup() {
+  if (matchInterval) { clearInterval(matchInterval); matchInterval = null; }
+  document.getElementById('match-view').style.display = 'none';
+  document.getElementById('setup-view').style.display = 'block';
+}
+
+function showResultModal(home, away, h, a, onClose, note) {
+  document.getElementById('modal-emoji').textContent = '⚽';
+  document.getElementById('modal-title').textContent = 'FULL TIME';
+  document.getElementById('modal-score').innerHTML = `<b style="color:var(--home)">${home}</b> ${h} – ${a} <b style="color:var(--away)">${away}</b>${note ? '<br><small style="color:var(--muted)">' + note + '</small>' : ''}`;
+  const btns = document.getElementById('modal-btns');
+  btns.innerHTML = '';
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'modal-btn';
+  closeBtn.textContent = 'Close';
+  closeBtn.onclick = () => {
+    document.getElementById('modal-backdrop').classList.remove('show');
+    if (onClose) onClose();
+  };
+  btns.appendChild(closeBtn);
+  document.getElementById('modal-backdrop').classList.add('show');
+}
+
+// ===== TOURNAMENT =====
+function selectTType(t) {
+  currentTType = t;
+  document.querySelectorAll('.t-type-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('tt-' + t).classList.add('active');
+  updateTReq();
+}
+
+function updateTReq() {
+  const req = { knockout: [8, 16, 32], groups: [8, 16, 32], league: 'any' };
+  const r = req[currentTType];
+  let txt = '';
+  if (Array.isArray(r)) txt = 'Need ' + r.join(' / ');
+  else txt = '4–20 teams';
+  document.getElementById('team-req-badge').textContent = txt;
+  updateStartBtn();
+}
+
+function initTournamentSetup() {
+  updateTReq();
+  // League filters
+  const lf = document.getElementById('league-filter-t');
+  lf.innerHTML = '';
+  let activeL = Object.keys(LEAGUES)[0];
+  function renderLF() {
+    lf.innerHTML = '';
+    Object.keys(LEAGUES).forEach(l => {
+      const b = document.createElement('div');
+      b.className = 'league-btn' + (l === activeL ? ' active' : '');
+      b.textContent = l;
+      b.onclick = () => { activeL = l; renderLF(); renderTPicks(); };
+      lf.appendChild(b);
+    });
+  }
+  function renderTPicks() {
+    const grid = document.getElementById('team-pick-grid');
+    grid.innerHTML = '';
+    LEAGUES[activeL].forEach(t => {
+      const c = document.createElement('div');
+      c.className = 'team-pick-card' + (tSelectedTeams.includes(t) ? ' picked' : '');
+      c.textContent = t;
+      c.onclick = () => {
+        if (tSelectedTeams.includes(t)) tSelectedTeams = tSelectedTeams.filter(x => x !== t);
+        else tSelectedTeams.push(t);
+        renderTPicks();
+        renderSelectedTags();
+        updateStartBtn();
+      };
+      grid.appendChild(c);
+    });
+  }
+  function renderSelectedTags() {
+    const row = document.getElementById('selected-teams-row');
+    row.innerHTML = '';
+    document.getElementById('team-count-badge').textContent = tSelectedTeams.length + ' selected';
+    tSelectedTeams.forEach(t => {
+      const tag = document.createElement('div');
+      tag.className = 'selected-tag';
+      tag.textContent = t;
+      tag.onclick = () => {
+        tSelectedTeams = tSelectedTeams.filter(x => x !== t);
+        renderTPicks();
+        renderSelectedTags();
+        updateStartBtn();
+      };
+      row.appendChild(tag);
+    });
+  }
+  renderLF();
+  renderTPicks();
+}
+
+function updateStartBtn() {
+  const n = tSelectedTeams.length;
+  let ok = false;
+  if (currentTType === 'knockout') ok = [8, 16, 32].includes(n);
+  else if (currentTType === 'groups') ok = [8, 16, 32].includes(n);
+  else ok = n >= 4 && n <= 20;
+  document.getElementById('start-t-btn').disabled = !ok;
+}
+
+function startTournament() {
+  const n = tSelectedTeams.length;
+  tournament = { type: currentTType, teams: [...tSelectedTeams], n };
+
+  if (currentTType === 'knockout') initKnockout([...tSelectedTeams]);
+  else if (currentTType === 'groups') initGroupsKO([...tSelectedTeams]);
+  else initLeague([...tSelectedTeams]);
+
+  document.getElementById('t-setup-view').style.display = 'none';
+  document.getElementById('t-active-view').style.display = 'block';
+}
+
+// ===== KNOCKOUT =====
+// All rounds are 2 legs EXCEPT the Final (1 leg)
+
+function getRoundNames(numTeams) {
+  // Returns array of round name strings from first round to final
+  const names = [];
+  let t = numTeams;
+  while (t > 1) {
+    if (t === 32) names.push('Round of 32');
+    else if (t === 16) names.push('Round of 16');
+    else if (t === 8) names.push('Quarter-Finals');
+    else if (t === 4) names.push('Semi-Finals');
+    else if (t === 2) names.push('Final');
+    t = Math.ceil(t / 2);
+  }
+  return names;
+}
+
+function isRoundTwoLegs(roundName) {
+  // Only the Final is a single leg — all other rounds (R32, R16, QF, SF) are 2 legs
+  return roundName !== 'Final';
+}
+
+function initKnockout(teams, fromGroups) {
+  if (!fromGroups) shuffle(teams);
+  const numTeams = teams.length;
+  const roundNames = getRoundNames(numTeams);
+  const rounds = [];
+
+  // First round: real teams
+  const firstRound = [];
+  for (let i = 0; i < teams.length; i += 2) {
+    const twoLegs = isRoundTwoLegs(roundNames[0]);
+    firstRound.push({
+      home: teams[i],
+      away: teams[i + 1] || 'BYE',
+      played: false, score: null, winner: null,
+      twoLegs,
+      // For 2-leg ties:
+      leg1Score: null, leg2Score: null, leg1Played: false, leg2Played: false
+    });
+  }
+  rounds.push(firstRound);
+
+  // Subsequent rounds: TBD placeholders
+  let size = firstRound.length;
+  let roundIdx = 1;
+  while (size > 1) {
+    size = Math.ceil(size / 2);
+    const twoLegs = isRoundTwoLegs(roundNames[roundIdx] || '');
+    const round = [];
+    for (let i = 0; i < size; i++) {
+      round.push({ home: 'TBD', away: 'TBD', played: false, score: null, winner: null, twoLegs,
+        leg1Score: null, leg2Score: null, leg1Played: false, leg2Played: false });
+    }
+    rounds.push(round);
+    roundIdx++;
+  }
+
+  tournament.rounds = rounds;
+  tournament.roundNames = roundNames;
+  tournament.currentRound = 0;
+  const label = fromGroups ? '🏆 Knockout Stage' : '🏆 Knockout Cup — ' + numTeams + ' Teams';
+  document.getElementById('t-title').textContent = label;
+  renderKnockout();
+}
+
+function renderKnockout() {
+  const phaseTabs = document.getElementById('t-phase-tabs');
+  const content = document.getElementById('t-phase-content');
+
+  phaseTabs.innerHTML = '';
+  ['Bracket', 'Fixtures'].forEach((tab, i) => {
+    const b = document.createElement('div');
+    b.className = 't-tab' + (i === 0 ? ' active' : '');
+    b.textContent = tab;
+    b.onclick = () => {
+      document.querySelectorAll('.t-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      if (tab === 'Bracket') renderBracket(content);
+      else renderKOFixtures(content);
+    };
+    phaseTabs.appendChild(b);
+  });
+
+  renderBracket(content);
+}
+
+function renderBracket(container) {
+  container.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'bracket-wrap';
+  const bracket = document.createElement('div');
+  bracket.className = 'bracket';
+  const rNames = tournament.roundNames || ['Round of 32','Round of 16','Quarter-Finals','Semi-Finals','Final'];
+
+  tournament.rounds.forEach((round, ri) => {
+    const col = document.createElement('div');
+    col.className = 'bracket-round';
+    const title = document.createElement('div');
+    title.className = 'bracket-round-title';
+    const legBadge = round[0]?.twoLegs ? ' <span style="font-size:10px;color:var(--accent2)">(2L)</span>' : '';
+    title.innerHTML = (rNames[ri] || 'Round ' + (ri + 1)) + legBadge;
+    col.appendChild(title);
+
+    round.forEach(match => {
+      const mc = document.createElement('div');
+      mc.className = 'bracket-match' + (match.played ? ' played' : '');
+      const hTeam = match.home || '?';
+      const aTeam = match.away || '?';
+      const hW = match.winner === match.home;
+      const aW = match.winner === match.away;
+
+      let scoreHtml = '';
+      if (match.twoLegs && match.leg1Played) {
+        const l1 = match.leg1Score || [0,0];
+        const l2 = match.leg2Score || ['–','–'];
+        scoreHtml = `<span class="score" style="font-size:10px">${l1[0]}-${l1[1]} / ${l2[0]}-${l2[1]}</span>`;
+      } else if (match.played && match.score) {
+        // single leg
+      }
+
+      mc.innerHTML = `
+        <div class="bracket-team ${hW ? 'winner' : ''}">
+          <span>${hTeam !== 'TBD' ? hTeam : '<span class="tbd">TBD</span>'}</span>
+          ${match.played && match.score ? `<span class="score">${match.score[0]}</span>` : ''}
+          ${match.twoLegs && match.leg1Played && !match.played ? `<span class="score" style="font-size:10px">${(match.leg1Score||[0,0])[0]}-${(match.leg2Score||['–','–'])[1]}</span>` : ''}
+        </div>
+        <div class="bracket-team ${aW ? 'winner' : ''}">
+          <span>${aTeam !== 'TBD' ? aTeam : '<span class="tbd">TBD</span>'}</span>
+          ${match.played && match.score ? `<span class="score">${match.score[1]}</span>` : ''}
+          ${match.twoLegs && match.leg1Played && !match.played ? `<span class="score" style="font-size:10px">${(match.leg1Score||[0,0])[1]}-${(match.leg2Score||['–','–'])[0]}</span>` : ''}
+        </div>`;
+
+      const canPlay = !match.played && match.home && match.away &&
+        match.home !== 'BYE' && match.away !== 'BYE' &&
+        match.home !== 'TBD' && match.away !== 'TBD';
+
+      if (canPlay) {
+        mc.onclick = () => playKOMatch(match, ri);
+      }
+      col.appendChild(mc);
+    });
+    bracket.appendChild(col);
+  });
+
+  // Final winner
+  const winner = tournament.rounds[tournament.rounds.length - 1]?.[0]?.winner;
+  if (winner) {
+    const col = document.createElement('div');
+    col.className = 'bracket-round';
+    col.innerHTML = `<div class="bracket-round-title">🏆 CHAMPION</div>
+      <div class="bracket-match played"><div class="bracket-team winner" style="justify-content:center;font-size:13px">🏆 ${winner}</div></div>`;
+    bracket.appendChild(col);
+  }
+
+  wrap.appendChild(bracket);
+  container.appendChild(wrap);
+}
+
+function renderKOFixtures(container) {
+  container.innerHTML = '';
+  const fl = document.createElement('div');
+  fl.className = 'fixtures-list';
+  const rNames = tournament.roundNames || ['Round of 32','Round of 16','Quarter-Finals','Semi-Finals','Final'];
+
+  tournament.rounds.forEach((round, ri) => {
+    const label = document.createElement('div');
+    label.style.cssText = 'font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:14px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:1px';
+    const legInfo = round[0]?.twoLegs ? ' · 2 Legs' : '';
+    label.textContent = (rNames[ri] || 'Round ' + (ri + 1)) + legInfo;
+    fl.appendChild(label);
+
+    round.forEach(match => {
+      if (match.twoLegs) {
+        renderTwoLegFixtureRows(fl, match, ri);
+      } else {
+        renderSingleLegFixtureRow(fl, match, ri);
+      }
+    });
+  });
+  container.appendChild(fl);
+}
+
+function renderSingleLegFixtureRow(fl, match, ri) {
+  const row = document.createElement('div');
+  row.className = 'fixture-row' + (match.played ? ' played' : '');
+  if (match.played) {
+    row.innerHTML = `<div class="fixture-home">${match.home}</div>
+      <div class="fixture-score">${match.score[0]} – ${match.score[1]}</div>
+      <div class="fixture-away">${match.away}</div>
+      <span class="badge" style="min-width:50px;text-align:center">FT</span>`;
+  } else if (match.home && match.away && match.home !== 'TBD') {
+    row.innerHTML = `<div class="fixture-home">${match.home}</div>
+      <div class="fixture-score">vs</div>
+      <div class="fixture-away">${match.away}</div>
+      <button class="play-btn">▶ Play</button>`;
+    row.querySelector('.play-btn').addEventListener('click', (e) => { e.stopPropagation(); playKOMatch(match, ri); });
+    row.onclick = () => playKOMatch(match, ri);
+  } else {
+    row.innerHTML = `<div class="fixture-home" style="color:var(--muted)">TBD</div>
+      <div class="fixture-score" style="color:var(--muted)">vs</div>
+      <div class="fixture-away" style="color:var(--muted)">TBD</div>
+      <span class="badge">Pending</span>`;
+  }
+  fl.appendChild(row);
+}
+
+function renderTwoLegFixtureRows(fl, match, ri) {
+  const isPending = !match.home || match.home === 'TBD';
+
+  // Leg 1
+  const row1 = document.createElement('div');
+  row1.className = 'fixture-row' + (match.leg1Played ? ' played' : '');
+  const legLabel1 = document.createElement('span');
+  legLabel1.className = 'badge';
+  legLabel1.style.cssText = 'min-width:44px;text-align:center;background:var(--surface2);color:var(--home)';
+  legLabel1.textContent = 'Leg 1';
+
+  if (isPending) {
+    row1.innerHTML = `<div class="fixture-home" style="color:var(--muted)">TBD</div>
+      <div class="fixture-score" style="color:var(--muted)">vs</div>
+      <div class="fixture-away" style="color:var(--muted)">TBD</div>`;
+    row1.appendChild(legLabel1);
+  } else if (match.leg1Played) {
+    row1.innerHTML = `<div class="fixture-home">${match.home}</div>
+      <div class="fixture-score">${match.leg1Score[0]} – ${match.leg1Score[1]}</div>
+      <div class="fixture-away">${match.away}</div>`;
+    row1.appendChild(legLabel1);
+  } else {
+    row1.innerHTML = `<div class="fixture-home">${match.home}</div>
+      <div class="fixture-score">vs</div>
+      <div class="fixture-away">${match.away}</div>`;
+    const btn1 = document.createElement('button');
+    btn1.className = 'play-btn';
+    btn1.textContent = '▶ Leg 1';
+    btn1.addEventListener('click', e => { e.stopPropagation(); playKOLeg(match, ri, 1); });
+    row1.onclick = () => playKOLeg(match, ri, 1);
+    row1.appendChild(btn1);
+  }
+  fl.appendChild(row1);
+
+  // Leg 2 (reverse home/away)
+  const row2 = document.createElement('div');
+  const leg2CanPlay = match.leg1Played && !match.leg2Played && !match.played;
+  row2.className = 'fixture-row' + (match.leg2Played ? ' played' : (leg2CanPlay ? '' : ''));
+  if (!match.leg1Played) row2.style.opacity = '0.4';
+
+  const legLabel2 = document.createElement('span');
+  legLabel2.className = 'badge';
+  legLabel2.style.cssText = 'min-width:44px;text-align:center;background:var(--surface2);color:var(--away)';
+  legLabel2.textContent = 'Leg 2';
+
+  if (isPending) {
+    row2.innerHTML = `<div class="fixture-home" style="color:var(--muted)">TBD</div>
+      <div class="fixture-score" style="color:var(--muted)">vs</div>
+      <div class="fixture-away" style="color:var(--muted)">TBD</div>`;
+    row2.appendChild(legLabel2);
+  } else if (match.leg2Played) {
+    const agg1 = (match.leg1Score[0] + match.leg2Score[1]);
+    const agg2 = (match.leg1Score[1] + match.leg2Score[0]);
+    const aggBadge = `<span style="font-size:10px;color:var(--muted)">(Agg: ${agg1}–${agg2}${match.winner ? ' · W: '+match.winner : ''})</span>`;
+    row2.innerHTML = `<div class="fixture-home">${match.away}</div>
+      <div class="fixture-score">${match.leg2Score[0]} – ${match.leg2Score[1]}</div>
+      <div class="fixture-away">${match.home}</div>`;
+    row2.appendChild(legLabel2);
+    const aggEl = document.createElement('div');
+    aggEl.style.cssText = 'width:100%;font-size:10px;color:var(--muted);padding:2px 12px 4px';
+    aggEl.innerHTML = aggBadge;
+    fl.appendChild(row2);
+    fl.appendChild(aggEl);
+    return;
+  } else if (leg2CanPlay) {
+    row2.innerHTML = `<div class="fixture-home">${match.away}</div>
+      <div class="fixture-score">vs</div>
+      <div class="fixture-away">${match.home}</div>`;
+    const btn2 = document.createElement('button');
+    btn2.className = 'play-btn';
+    btn2.textContent = '▶ Leg 2';
+    btn2.addEventListener('click', e => { e.stopPropagation(); playKOLeg(match, ri, 2); });
+    row2.onclick = () => playKOLeg(match, ri, 2);
+    row2.appendChild(legLabel2);
+  } else {
+    row2.innerHTML = `<div class="fixture-home">${match.away || 'TBD'}</div>
+      <div class="fixture-score" style="color:var(--muted)">vs</div>
+      <div class="fixture-away">${match.home || 'TBD'}</div>`;
+    row2.appendChild(legLabel2);
+  }
+  fl.appendChild(row2);
+}
+
+function playKOLeg(match, roundIdx, legNum) {
+  if (match.played) return;
+  if (legNum === 2 && !match.leg1Played) return;
+  const homeTeam = legNum === 1 ? match.home : match.away;
+  const awayTeam = legNum === 1 ? match.away : match.home;
+
+  startMatch(homeTeam, awayTeam, (result) => {
+    if (legNum === 1) {
+      match.leg1Score = [result.score[0], result.score[1]];
+      match.leg1Played = true;
+    } else {
+      match.leg2Score = [result.score[0], result.score[1]];
+      match.leg2Played = true;
+
+      // Calculate aggregate
+      const agg1 = match.leg1Score[0] + match.leg2Score[1]; // team "home" total
+      const agg2 = match.leg1Score[1] + match.leg2Score[0]; // team "away" total
+      match.score = [agg1, agg2];
+      match.played = true;
+
+      let winner;
+      if (agg1 > agg2) winner = match.home;
+      else if (agg2 > agg1) winner = match.away;
+      else winner = Math.random() < 0.5 ? match.home : match.away; // away goals / pens
+
+      match.winner = winner;
+      advanceKOWinner(match, roundIdx, winner);
+    }
+
+    const legNote = legNum === 2
+      ? ` · Agg: ${match.leg1Score[0] + match.leg2Score[1]}–${match.leg1Score[1] + match.leg2Score[0]}${match.winner ? ' ('+match.winner+' advance)' : ''}`
+      : ' · Leg 1';
+
+    showResultModal(homeTeam, awayTeam, result.score[0], result.score[1], () => {
+      showScreen('tournament');
+      renderKnockout();
+    }, legNote);
+  });
+}
+
+function advanceKOWinner(match, roundIdx, winner) {
+  const nextRound = tournament.rounds[roundIdx + 1];
+  if (nextRound) {
+    const matchIdx = tournament.rounds[roundIdx].indexOf(match);
+    const nextMatchIdx = Math.floor(matchIdx / 2);
+    const slot = matchIdx % 2 === 0 ? 'home' : 'away';
+    if (nextRound[nextMatchIdx]) nextRound[nextMatchIdx][slot] = winner;
+  }
+}
+
+function playKOMatch(match, roundIdx) {
+  if (match.played || !match.home || !match.away || match.home === 'TBD' || match.away === 'TBD' || match.home === 'BYE' || match.away === 'BYE') return;
+
+  if (match.twoLegs) {
+    if (!match.leg1Played) { playKOLeg(match, roundIdx, 1); return; }
+    if (!match.leg2Played) { playKOLeg(match, roundIdx, 2); return; }
+    return;
+  }
+
+  startMatch(match.home, match.away, (result) => {
+    match.played = true;
+    match.score = [result.score[0], result.score[1]];
+
+    let winner;
+    if (result.score[0] > result.score[1]) winner = match.home;
+    else if (result.score[1] > result.score[0]) winner = match.away;
+    else winner = Math.random() < 0.5 ? match.home : match.away;
+    match.winner = winner;
+
+    advanceKOWinner(match, roundIdx, winner);
+
+    const penNote = (result.score[0] === result.score[1]) ? ' (pen: ' + winner + ' wins)' : '';
+    showResultModal(match.home, match.away, result.score[0], result.score[1], () => {
+      showScreen('tournament');
+      renderKnockout();
+    }, penNote);
+  });
+}
+
+// ===== GROUP STAGE + KO =====
+function initGroupsKO(teams) {
+  const numGroups = teams.length === 8 ? 2 : teams.length === 16 ? 4 : 8;
+
+  // Build league map to avoid same-league teams in same group
+  const teamLeague = {};
+  Object.entries(LEAGUES).forEach(([league, leagueTeams]) => {
+    leagueTeams.forEach(t => { if (!teamLeague[t]) teamLeague[t] = league; });
+  });
+
+  // Group teams by their league
+  const leagueMap = {};
+  teams.forEach(t => {
+    const lg = teamLeague[t] || 'Unknown';
+    if (!leagueMap[lg]) leagueMap[lg] = [];
+    leagueMap[lg].push(t);
+  });
+
+  // Shuffle within each league bucket
+  Object.values(leagueMap).forEach(arr => shuffle(arr));
+
+  // Shuffle the league buckets themselves
+  const buckets = Object.values(leagueMap);
+  shuffle(buckets);
+
+  // Distribute teams into groups by dealing one from each bucket at a time (like a card deal)
+  const groupSlots = Array.from({ length: numGroups }, () => []);
+  let groupIdx = 0;
+  while (buckets.some(b => b.length > 0)) {
+    for (let b = 0; b < buckets.length; b++) {
+      if (buckets[b].length > 0) {
+        groupSlots[groupIdx % numGroups].push(buckets[b].pop());
+        groupIdx++;
+      }
+    }
+  }
+
+  // Shuffle each group's team order too
+  groupSlots.forEach(slot => shuffle(slot));
+
+  const groups = groupSlots.map((names, i) => ({
+    name: 'Group ' + String.fromCharCode(65 + i),
+    teams: names.map(name => ({ name, mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 })),
+    fixtures: generateGroupFixtures(names),
+  }));
+
+  tournament.groups = groups;
+  tournament.groupPhase = 'groups';
+  document.getElementById('t-title').textContent = '🔵 Group Stage + Knockout — ' + teams.length + ' Teams';
+  renderGroupsView();
+}
+
+function generateGroupFixtures(names) {
+  // 1 leg round-robin, shuffled
+  const fixtures = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      fixtures.push({ home: String(names[i]), away: String(names[j]), played: false, score: null });
+    }
+  }
+  shuffle(fixtures);
+  return fixtures;
+}
+
+function renderGroupsView() {
+  const phaseTabs = document.getElementById('t-phase-tabs');
+  const content = document.getElementById('t-phase-content');
+  phaseTabs.innerHTML = '';
+
+  const tabs = tournament.groupPhase === 'groups'
+    ? ['Tables', 'Fixtures']
+    : ['Group Tables', 'Knockout'];
+
+  tabs.forEach((tab, i) => {
+    const b = document.createElement('div');
+    b.className = 't-tab' + (i === 0 ? ' active' : '');
+    b.textContent = tab;
+    b.onclick = () => {
+      document.querySelectorAll('.t-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      if (tab === 'Tables' || tab === 'Group Tables') renderGroupTables(content);
+      else if (tab === 'Fixtures') renderGroupFixtures(content);
+      else renderKnockout();
+    };
+    phaseTabs.appendChild(b);
+  });
+
+  // Always add Fixtures tab during group phase
+  if (tournament.groupPhase === 'groups') {
+    // already have Tables + Fixtures above
+  }
+
+  if (tournament.groupPhase === 'groups') renderGroupTables(content);
+  else renderKnockout();
+}
+
+function renderGroupTables(container) {
+  container.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'groups-grid';
+  tournament.groups.forEach(group => {
+    const sorted = [...group.teams].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+    const card = document.createElement('div');
+    card.className = 'group-card';
+    card.innerHTML = `<div class="group-card-header">${group.name}</div>
+      <table class="group-table">
+        <thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th class="pts">Pts</th></tr></thead>
+        <tbody>${sorted.map((t, i) => `<tr>
+          <td style="${i < 2 ? 'font-weight:700' : ''}">${t.name}</td>
+          <td>${t.mp}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+          <td>${t.gf - t.ga >= 0 ? '+' : ''}${t.gf - t.ga}</td>
+          <td class="pts">${t.pts}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    grid.appendChild(card);
+  });
+  container.appendChild(grid);
+
+  // Check if all group fixtures done
+  const allDone = tournament.groups.every(g => g.fixtures.every(f => f.played));
+  if (allDone && tournament.groupPhase === 'groups') {
+    const btn = document.createElement('button');
+    btn.className = 'next-round-btn show';
+    btn.textContent = '➡ Advance to Knockout';
+    btn.onclick = advanceToKO;
+    container.appendChild(btn);
+  }
+}
+
+function renderGroupFixtures(container) {
+  container.innerHTML = '';
+  const fl = document.createElement('div');
+  fl.className = 'fixtures-list';
+
+  tournament.groups.forEach(group => {
+    const label = document.createElement('div');
+    label.style.cssText = 'font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:14px;color:var(--accent);margin:10px 0 4px;text-transform:uppercase;letter-spacing:1px';
+    label.textContent = group.name;
+    fl.appendChild(label);
+    group.fixtures.forEach(fix => {
+      const row = document.createElement('div');
+      row.className = 'fixture-row' + (fix.played ? ' played' : '');
+      if (fix.played) {
+        row.innerHTML = `<div class="fixture-home">${fix.home}</div>
+          <div class="fixture-score">${fix.score[0]} – ${fix.score[1]}</div>
+          <div class="fixture-away">${fix.away}</div>
+          <span class="badge" style="min-width:40px">FT</span>`;
+      } else {
+        row.innerHTML = `<div class="fixture-home">${fix.home}</div>
+          <div class="fixture-score">vs</div>
+          <div class="fixture-away">${fix.away}</div>
+          <button class="play-btn">▶ Play</button>`;
+        row.querySelector('.play-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          playGroupMatch(group, fix);
+        });
+        row.onclick = () => playGroupMatch(group, fix);
+      }
+      fl.appendChild(row);
+    });
+  });
+  container.appendChild(fl);
+}
+
+function playGroupMatch(group, fix) {
+  if (fix.played) return;
+  startMatch(fix.home, fix.away, (result) => {
+    fix.played = true;
+    fix.score = result.score;
+    // Update standings
+    const ht = group.teams.find(t => t.name === fix.home);
+    const at = group.teams.find(t => t.name === fix.away);
+    if (ht && at) {
+      ht.mp++; at.mp++;
+      ht.gf += result.score[0]; ht.ga += result.score[1];
+      at.gf += result.score[1]; at.ga += result.score[0];
+      if (result.score[0] > result.score[1]) { ht.w++; ht.pts += 3; at.l++; }
+      else if (result.score[1] > result.score[0]) { at.w++; at.pts += 3; ht.l++; }
+      else { ht.d++; at.d++; ht.pts++; at.pts++; }
+    }
+    showResultModal(fix.home, fix.away, result.score[0], result.score[1], () => {
+      showScreen('tournament');
+      renderGroupsView();
+    });
+  });
+}
+
+function advanceToKO() {
+  // Top 2 from each group
+  const qualifiers = [];
+  // Collect group winners separately from runners-up for seeding
+  const winners = [];
+  const runnersUp = [];
+  tournament.groups.forEach(g => {
+    const sorted = [...g.teams].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+    winners.push(sorted[0].name);
+    runnersUp.push(sorted[1].name);
+  });
+  // Interleave: winners face runners-up from different groups
+  shuffle(winners);
+  shuffle(runnersUp);
+  // Pair: winner[i] vs runnerUp[i] — ensures cross-group pairings
+  winners.forEach((w, i) => { qualifiers.push(w); qualifiers.push(runnersUp[i]); });
+  tournament.groupPhase = 'knockout';
+  initKnockout(qualifiers, true); // pass flag: came from groups
+}
+
+// ===== LEAGUE PHASE =====
+function initLeague(teams) {
+  shuffle(teams);
+  const table = teams.map(t => ({ name: t, mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }));
+  // Generate leg 1: every team plays each other once (home)
+  const leg1 = [];
+  for (let i = 0; i < teams.length; i++) {
+    for (let j = i + 1; j < teams.length; j++) {
+      leg1.push({ home: teams[i], away: teams[j], played: false, score: null, leg: 1 });
+    }
+  }
+  // Generate leg 2: reverse home/away
+  const leg2 = leg1.map(f => ({ home: f.away, away: f.home, played: false, score: null, leg: 2 }));
+  // Shuffle each leg independently for varied schedule
+  shuffle(leg1);
+  shuffle(leg2);
+  const fixtures = [...leg1, ...leg2];
+  tournament.leagueTable = table;
+  tournament.leagueFixtures = fixtures;
+  document.getElementById('t-title').textContent = '📋 League Phase — ' + teams.length + ' Teams';
+  renderLeagueView();
+}
+
+function renderLeagueView() {
+  const phaseTabs = document.getElementById('t-phase-tabs');
+  const content = document.getElementById('t-phase-content');
+  phaseTabs.innerHTML = '';
+  ['Table', 'Fixtures'].forEach((tab, i) => {
+    const b = document.createElement('div');
+    b.className = 't-tab' + (i === 0 ? ' active' : '');
+    b.textContent = tab;
+    b.onclick = () => {
+      document.querySelectorAll('.t-tab').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      if (tab === 'Table') renderLeagueTable(content);
+      else renderLeagueFixtures(content);
+    };
+    phaseTabs.appendChild(b);
+  });
+  renderLeagueTable(content);
+}
+
+function renderLeagueTable(container) {
+  container.innerHTML = '';
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  panel.innerHTML = '<div class="panel-header">League Standings</div>';
+  const sorted = [...tournament.leagueTable].sort((a, b) => b.pts - a.pts || (b.gf - b.ga) - (a.gf - a.ga));
+  const n = sorted.length;
+  const tableEl = document.createElement('table');
+  tableEl.className = 'league-table';
+  tableEl.style.padding = '8px';
+  tableEl.innerHTML = `<thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th class="pts">Pts</th></tr></thead>
+    <tbody>${sorted.map((t, i) => `<tr class="${i < Math.ceil(n * 0.25) ? 'qualified' : ''}">
+      <td>${i + 1}</td>
+      <td>${t.name}</td>
+      <td>${t.mp}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td>
+      <td>${t.gf}</td><td>${t.ga}</td>
+      <td>${t.gf - t.ga >= 0 ? '+' : ''}${t.gf - t.ga}</td>
+      <td class="pts">${t.pts}</td>
+    </tr>`).join('')}</tbody>`;
+  panel.appendChild(tableEl);
+  container.appendChild(panel);
+}
+
+function renderLeagueFixtures(container) {
+  container.innerHTML = '';
+  const fl = document.createElement('div');
+  fl.className = 'fixtures-list';
+
+  const leg1 = tournament.leagueFixtures.filter(f => f.leg === 1);
+  const leg2 = tournament.leagueFixtures.filter(f => f.leg === 2);
+
+  [{ fixtures: leg1, legLabel: '🏠 Leg 1 — Home & Away' }, { fixtures: leg2, legLabel: '✈️ Leg 2 — Return Fixtures' }].forEach(({ fixtures, legLabel }) => {
+    const legHeader = document.createElement('div');
+    legHeader.style.cssText = 'font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:13px;color:var(--accent);margin:10px 0 4px;text-transform:uppercase;letter-spacing:1px';
+    legHeader.textContent = legLabel;
+    fl.appendChild(legHeader);
+
+    fixtures.forEach(fix => {
+      const row = document.createElement('div');
+      row.className = 'fixture-row' + (fix.played ? ' played' : '');
+      if (fix.played) {
+        row.innerHTML = `<div class="fixture-home">${fix.home}</div>
+          <div class="fixture-score">${fix.score[0]} – ${fix.score[1]}</div>
+          <div class="fixture-away">${fix.away}</div>
+          <span class="badge" style="min-width:40px">FT</span>`;
+      } else {
+        row.innerHTML = `<div class="fixture-home">${fix.home}</div>
+          <div class="fixture-score">vs</div>
+          <div class="fixture-away">${fix.away}</div>
+          <button class="play-btn">▶ Play</button>`;
+        row.querySelector('.play-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          playLeagueMatch(fix);
+        });
+        row.onclick = () => playLeagueMatch(fix);
+      }
+      fl.appendChild(row);
+    });
+  });
+  container.appendChild(fl);
+}
+
+function playLeagueMatch(fix) {
+  if (fix.played) return;
+  startMatch(fix.home, fix.away, result => {
+    fix.played = true;
+    fix.score = result.score;
+    const ht = tournament.leagueTable.find(t => t.name === fix.home);
+    const at = tournament.leagueTable.find(t => t.name === fix.away);
+    if (ht && at) {
+      ht.mp++; at.mp++;
+      ht.gf += result.score[0]; ht.ga += result.score[1];
+      at.gf += result.score[1]; at.ga += result.score[0];
+      if (result.score[0] > result.score[1]) { ht.w++; ht.pts += 3; at.l++; }
+      else if (result.score[1] > result.score[0]) { at.w++; at.pts += 3; ht.l++; }
+      else { ht.d++; at.d++; ht.pts++; at.pts++; }
+    }
+    showResultModal(fix.home, fix.away, result.score[0], result.score[1], () => {
+      showScreen('tournament');
+      renderLeagueView();
+    });
+  });
+}
+
+// ===== RESULTS =====
+function renderResults() {
+  const list = document.getElementById('results-list');
+  if (matchResults.length === 0) {
+    list.innerHTML = '<div class="info-text">No matches played yet. Start a quick match or tournament!</div>';
+    return;
+  }
+  list.innerHTML = '';
+  matchResults.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'fixture-row played';
+    row.innerHTML = `<div class="fixture-home">${r.home}</div>
+      <div class="fixture-score">${r.score[0]} – ${r.score[1]}</div>
+      <div class="fixture-away">${r.away}</div>
+      <span class="badge" style="min-width:40px">FT</span>`;
+    list.appendChild(row);
+  });
+}
+
+// ===== UTILS =====
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ===== INIT =====
+initQuickMatch();
+initTournamentSetup();
+</script>
+</body>
+</html>
